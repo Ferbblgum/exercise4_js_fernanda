@@ -33,8 +33,6 @@ const formNewPlace = document.querySelector("#form-new-place");
 const placeTitleInput = document.querySelector("#place-title");
 const placeImageUrlInput = document.querySelector("#place-image-url");
 
-
-
 // Función para abrir/cerrar modales
 function toggleModal(modal) {
   modal.classList.toggle("modal_is-opened");
@@ -49,23 +47,26 @@ modalCloseBtns.forEach(btn => {
 });
 
 // Event listener para detener la actualización
-modalNewPlace.addEventListener("submit",(evt)=> {
+modalNewPlace.addEventListener("submit", (evt) => {
   evt.preventDefault();
 });
 
-const modalInputs = Array.from(document.querySelectorAll(".modal_input"))
+// Validación de inputs
+const modalInputs = Array.from(document.querySelectorAll(".modal__input"));
 
 modalInputs.forEach((modalInput) => {
-  modal.modalInput.addEventListener("input", () => {
-if (!modalInput.validity.valid) {
-  const modalError = document.querySelector("#" + modalInput.id + "-error");
-  console.log ("hay un error"); 
-} else {
-  console.log ("ok");
-}
+  modalInput.addEventListener("input", () => {
+    if (!modalInput.validity.valid) {
+      const modalError = document.querySelector("#" + modalInput.id + "-error");
+      modalError.textContent = modalInput.validationMessage;
+      modalError.classList.add("modal__error_visible");
+    } else {
+      const modalError = document.querySelector("#" + modalInput.id + "-error");
+      modalError.textContent = "";
+      modalError.classList.remove("modal__error_visible");
+    }
   });
-  });
-
+});
 
 // Mostrar modal de edición de perfil
 travelerProfileEditBtn.addEventListener("click", () => {
@@ -77,6 +78,23 @@ travelerProfileEditBtn.addEventListener("click", () => {
 // Guardar cambios de perfil
 formEditProfile.addEventListener("submit", (evt) => {
   evt.preventDefault();
+  
+  // Validar formulario de perfil
+  if (!profileNameInput.validity.valid || !profileBioInput.validity.valid) {
+    // Mostrar mensajes de error si existen
+    if (!profileNameInput.validity.valid) {
+      const nameError = document.querySelector("#traveler-name-error");
+      nameError.textContent = profileNameInput.validationMessage;
+      nameError.classList.add("modal__error_visible");
+    }
+    if (!profileBioInput.validity.valid) {
+      const bioError = document.querySelector("#traveler-bio-error");
+      bioError.textContent = profileBioInput.validationMessage;
+      bioError.classList.add("modal__error_visible");
+    }
+    return; // Detener la ejecución si hay errores
+  }
+  
   travelerProfileName.textContent = profileNameInput.value;
   travelerProfileBio.textContent = profileBioInput.value;
   toggleModal(modalProfile);
@@ -85,12 +103,33 @@ formEditProfile.addEventListener("submit", (evt) => {
 // Mostrar modal para añadir nuevo lugar
 travelerProfileAddPlaceBtn.addEventListener("click", () => {
   formNewPlace.reset();
+  // Limpiar mensajes de error
+  document.querySelectorAll(".modal__error").forEach(error => {
+    error.textContent = "";
+    error.classList.remove("modal__error_visible");
+  });
   toggleModal(modalNewPlace);
 });
 
 // Añadir nuevo lugar
 formNewPlace.addEventListener("submit", (evt) => {
   evt.preventDefault();
+  
+  // Validar formulario de nueva carta
+  if (!placeTitleInput.validity.valid || !placeImageUrlInput.validity.valid) {
+    // Mostrar mensajes de error si existen
+    if (!placeTitleInput.validity.valid) {
+      const titleError = document.querySelector("#place-title-error");
+      titleError.textContent = placeTitleInput.validationMessage;
+      titleError.classList.add("modal__error_visible");
+    }
+    if (!placeImageUrlInput.validity.valid) {
+      const urlError = document.querySelector("#place-image-url-error");
+      urlError.textContent = placeImageUrlInput.validationMessage;
+      urlError.classList.add("modal__error_visible");
+    }
+    return; // Detener la ejecución si hay errores
+  }
   
   const newCard = {
     image: placeImageUrlInput.value,
@@ -124,5 +163,5 @@ cards.forEach(card => {
   createCard(card);
 });
 
-//  Nombre en el perfil 
+// Nombre en el perfil 
 travelerProfileName.textContent = "Ferbblgum";
